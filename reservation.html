@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateforme Hôtelière du Bénin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--fond:#f3f7f6;--carte:#fff;--texte:#14302f;--lagune:#0e5a5c;--raphia:#e3a926;--bord:#cfdedb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fond:#0d1f20;--carte:#153031;--texte:#e9f2f0;--bord:#2b4a4b;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:400 17px/1.5 Figtree,sans-serif}
+header{background:var(--lagune);color:#fff;padding:48px 20px 32px;border-bottom:10px solid var(--raphia)}
+h1{font:600 2.3rem/1.15 Fraunces,serif;margin:0 0 8px}
+header p{margin:0}
+main{max-width:640px;margin:auto;padding:20px}
+label{display:block;font-weight:600;margin-bottom:4px}
+select,input,button{width:100%;padding:12px;font:inherit;border:1px solid var(--bord);border-radius:8px;background:var(--carte);color:var(--texte)}
+article{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:16px;margin-top:16px}
+h2{font:600 1.4rem/1.2 Fraunces,serif;margin:0}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--bord);padding:10px 0}
+li b{white-space:nowrap}
+section{margin-top:28px}
+section label{margin-top:12px}
+button{margin-top:16px;background:var(--lagune);color:#fff;font-weight:600;border:0}
+#total{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Découvrez les prestiges du Bénin</h1>
+<p>Trouvez votre hôtel, du littoral au nord du pays.</p>
+</header>
+<main>
+<label for="dep">Choisissez un département</label>
+<select id="dep"><option value="">Tous les départements</option></select>
+<div id="liste" aria-live="polite">Chargement des hôtels…</div>
+<section>
+<h2>Réserver (test)</h2>
+<label for="hotel">Hôtel</label><select id="hotel"></select>
+<label for="chambre">Chambre</label><select id="chambre"></select>
+<label for="arrivee">Date d’arrivée</label><input type="date" id="arrivee">
+<label for="depart">Date de départ</label><input type="date" id="depart">
+<label for="nom">Votre nom</label><input id="nom" autocomplete="name">
+<p id="total" aria-live="polite"></p>
+<button id="envoyer" type="button">Envoyer la demande par WhatsApp</button>
+<p>Ceci est une demande, pas une réservation confirmée. Aucun paiement n’est demandé.</p>
+</section>
+</main>
+<script>
+const URL_BASE = "https://hqouaqjiwbtibgciorhr.supabase.co";
+const CLE = "sb_publishable_Fkj6Cn_F_Yw2utXj7ASGVg_1uLo1WsM";
+const liste = document.getElementById("liste");
+const dep = document.getElementById("dep");
+let hotels = [];
+
+function ajouter(parent, balise, texte) {
+  const e = document.createElement(balise);
+  if (texte) e.textContent = texte;
+  parent.appendChild(e);
+  return e;
+}
+
+function afficher() {
+  liste.textContent = "";
+  const choix = hotels.filter(h => !dep.value || h.departement === dep.value);
+  if (!choix.length) liste.textContent = "Aucun hôtel publié pour le moment.";
+  for (const h of choix) {
+    const a = ajouter(liste, "article");
+    ajouter(a, "h2", h.name);
+    ajouter(a, "p", h.commune + ", département : " + h.departement);
+    ajouter(a, "p", h.description);
+    const ul = ajouter(a, "ul");
+    for (const r of h.rooms.sort((x, y) => x.price_fcfa - y.price_fcfa)) {
+      const li = ajouter(ul, "li");
+      ajouter(li, "span", r.name);
+      ajouter(li, "b", r.price_fcfa.toLocaleString("fr-FR") + " FCFA");
+    }
+  }
+}
+
+const $ = id => document.getElementById(id);
+const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
+const hotelChoisi = () => hotels.find(h => h.name === $("hotel").value);
+const chambreChoisie = () => hotelChoisi()?.rooms.find(r => r.name === $("chambre").value);
+const jourFr = v => v.split("-").reverse().join("/");
+const maintenant = new Date();
+$("arrivee").min = $("depart").min = new Date(maintenant - maintenant.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+function nuits() {
+  const n = ($("depart").valueAsNumber - $("arrivee").valueAsNumber) / 86400000;
+  return n > 0 && $("arrivee").value >= $("arrivee").min ? n : 0;
+}
+
+function calculer() {
+  const r = chambreChoisie(), n = nuits();
+  $("total").textContent = r && n ? n + " nuit(s) : " + fcfa(n * r.price_fcfa) : "Choisissez des dates valides pour voir le total.";
+}
+
+function remplirChambres() {
+  $("chambre").textContent = "";
+  for (const r of hotelChoisi()?.rooms ?? []) {
+    ajouter($("chambre"), "option", r.name + " : " + fcfa(r.price_fcfa)).value = r.name;
+  }
+  calculer();
+}
+
+function remplirHotels() {
+  $("hotel").textContent = "";
+  for (const h of hotels.filter(h => !dep.value || h.departement === dep.value)) ajouter($("hotel"), "option", h.name);
+  remplirChambres();
+}
+
+$("hotel").addEventListener("change", remplirChambres);
+for (const id of ["chambre", "arrivee", "depart"]) $(id).addEventListener("change", calculer);
+dep.addEventListener("change", remplirHotels);
+
+$("envoyer").addEventListener("click", () => {
+  const r = chambreChoisie(), n = nuits(), nom = $("nom").value.trim();
+  if (!r || !n || !nom) {
+    $("total").textContent = "Indiquez votre nom et des dates valides (départ après l’arrivée).";
+    return;
+  }
+  const message = ["Demande de réservation (test)", "Nom : " + nom, "Hôtel : " + hotelChoisi().name, "Chambre : " + r.name, "Arrivée : " + jourFr($("arrivee").value), "Départ : " + jourFr($("depart").value), "Total estimé : " + fcfa(n * r.price_fcfa)].join("\n");
+  location.href = "https://wa.me/?text=" + encodeURIComponent(message);
+});
+
+async function charger() {
+  try {
+    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,rooms(name,price_fcfa)&order=name", { headers: { apikey: CLE } });
+    if (!rep.ok) throw new Error("code " + rep.status);
+    hotels = await rep.json();
+    for (const d of new Set(hotels.map(h => h.departement))) ajouter(dep, "option", d);
+    afficher();
+    remplirHotels();
+  } catch (e) {
+    liste.textContent = "Impossible de charger les hôtels (" + e.message + "). Vérifiez votre connexion Internet, puis actualisez la page.";
+  }
+}
+
+dep.addEventListener("change", afficher);
+charger();
+</script>
+</body>
+</html>
