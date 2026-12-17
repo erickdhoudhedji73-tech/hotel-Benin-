@@ -144,7 +144,8 @@ async function charger() {
     const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,rooms(name,price_fcfa)&order=name", { headers: { apikey: CLE } });
     if (!rep.ok) throw new Error("code " + rep.status);
     hotels = await rep.json();
-    for (const d of new Set(hotels.map(h => h.departement))) ajouter(dep, "option", d);
+    const DEPARTEMENTS = ["Alibori","Atacora","Atlantique","Borgou","Collines","Couffo","Donga","Littoral","Mono","Ouémé","Plateau","Zou"];
+for (const d of new Set([...DEPARTEMENTS, ...hotels.map(h => h.departement)])) ajouter(dep, "option", d);
     afficher();
     remplirHotels();
   } catch (e) {
