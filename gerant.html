@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace hôtelier – Plateforme Hôtelière du Bénin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--fond:#f3f7f6;--carte:#fff;--texte:#14302f;--lagune:#0e5a5c;--raphia:#e3a926;--bord:#cfdedb;--ok:#0a6b3a;--err:#a4261d;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fond:#0d1f20;--carte:#153031;--texte:#e9f2f0;--bord:#2b4a4b;--ok:#6fd49b;--err:#ff9c92;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fond);color:var(--texte);font:400 17px/1.5 Figtree,sans-serif}
+header{background:var(--lagune);color:#fff;padding:36px 20px 24px;border-bottom:10px solid var(--raphia)}
+h1{font:600 2rem/1.15 Fraunces,serif;margin:0 0 6px}
+header p{margin:0}
+main{max-width:640px;margin:auto;padding:20px}
+h2{font:600 1.35rem/1.2 Fraunces,serif;margin:0 0 8px}
+section{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:16px;margin-top:16px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+select,input,textarea,button{width:100%;padding:12px;font:inherit;border:1px solid var(--bord);border-radius:8px;background:var(--carte);color:var(--texte)}
+textarea{min-height:90px}
+input[type=checkbox]{width:auto;margin-right:8px}
+.case{display:flex;align-items:center;font-weight:600;margin-top:16px}
+.case input{margin:0 10px 0 0}
+button{margin-top:14px;background:var(--lagune);color:#fff;font-weight:600;border:0;cursor:pointer}
+button.sec{background:transparent;color:var(--lagune);border:1px solid var(--lagune)}
+button.petit{width:auto;margin:0;padding:6px 12px;background:transparent;color:var(--err);border:1px solid var(--err)}
+@media(prefers-color-scheme:dark){button.sec{color:var(--raphia);border-color:var(--raphia)}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--bord);padding:10px 0}
+.err{color:var(--err);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.etat{border-left:6px solid var(--raphia);padding:8px 12px;margin:0 0 4px}
+.aide{font-size:.9rem;margin:4px 0 0}
+a{color:var(--lagune)}
+@media(prefers-color-scheme:dark){a{color:var(--raphia)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Espace hôtelier</h1>
+<p>Présentez votre hôtel et vos chambres sur la Plateforme Hôtelière du Bénin.</p>
+</header>
+<main>
+
+<section id="connexion">
+<h2>Connexion ou inscription</h2>
+<label for="email">Adresse e-mail</label>
+<input id="email" type="email" autocomplete="email">
+<label for="mdp">Mot de passe (6 caractères minimum)</label>
+<input id="mdp" type="password" autocomplete="current-password">
+<button id="b_in" type="button">Se connecter</button>
+<button id="b_up" type="button" class="sec">Créer mon compte</button>
+<p id="m1" role="status"></p>
+</section>
+
+<div id="espace" hidden>
+<p>Connecté : <b id="qui"></b> <button id="b_out" type="button" class="sec" style="width:auto;margin:0 0 0 8px;padding:6px 12px">Se déconnecter</button></p>
+
+<section>
+<h2>Mon hôtel</h2>
+<p id="etat" class="etat"></p>
+<form id="fh">
+<label for="name">Nom de l’hôtel</label>
+<input id="name" required>
+<label for="description">Présentation</label>
+<textarea id="description"></textarea>
+<label for="departement">Département</label>
+<select id="departement" required><option value="">Choisir…</option></select>
+<div class="duo">
+<div><label for="commune">Commune</label><input id="commune" required></div>
+<div><label for="arrondissement">Arrondissement</label><input id="arrondissement"></div>
+</div>
+<label for="village">Ville ou village</label>
+<input id="village">
+<label for="whatsapp">Numéro WhatsApp de l’hôtel</label>
+<input id="whatsapp" type="tel" inputmode="tel" placeholder="2290197000000" required>
+<label class="case"><input id="a_site" type="checkbox">Mon hôtel a son propre site internet</label>
+<div id="bloc_site" hidden>
+<label for="site_internet">Adresse de votre site</label>
+<input id="site_internet" type="url" placeholder="https://">
+</div>
+<p class="aide">Adhésion unique : <b id="prix"></b></p>
+<div class="duo">
+<div><label for="taux_garantie">Garantie en ligne</label>
+<select id="taux_garantie"><option value="50">50 % du séjour</option><option value="75">75 % du séjour</option><option value="100">100 % du séjour</option></select></div>
+<div><label for="annulation_jours">Annulation gratuite (jours avant l’arrivée)</label>
+<input id="annulation_jours" type="number" min="0" max="30" value="2"></div>
+</div>
+<button type="submit">Enregistrer mon hôtel</button>
+</form>
+<p id="m2" role="status"></p>
+</section>
+
+<section id="bloc_ch" hidden>
+<h2>Mes chambres</h2>
+<ul id="liste_ch"></ul>
+<label for="ch_nom">Type de chambre</label>
+<input id="ch_nom" placeholder="Chambre simple climatisée">
+<label for="ch_prix">Prix par nuit (FCFA)</label>
+<input id="ch_prix" type="number" min="1" inputmode="numeric" placeholder="15000">
+<button id="b_ch" type="button">Ajouter cette chambre</button>
+<p id="m3" role="status"></p>
+</section>
+</div>
+
+</main>
+<script>
+const U = "https://hqouaqjiwbtibgciorhr.supabase.co";
+const K = "sb_publishable_Fkj6Cn_F_Yw2utXj7ASGVg_1uLo1WsM";
+const DEP = ["Alibori","Atacora","Atlantique","Borgou","Collines","Couffo","Donga","Littoral","Mono","Ouémé","Plateau","Zou"];
+const CH = ["name","description","departement","commune","arrondissement","village","site_internet","whatsapp"];
+const $ = id => document.getElementById(id);
+let S = null, hotel = null, rooms = [];
+try { S = JSON.parse(localStorage.getItem("sess")); } catch (e) {}
+
+function msg(id, t, ok) { const e = $(id); e.textContent = t; e.className = ok ? "ok" : "err"; }
+
+async function api(path, opt = {}) {
+  const h = { apikey: K, "Content-Type": "application/json", ...(opt.headers || {}) };
+  if (S) h.Authorization = "Bearer " + S.access_token;
+  const r = await fetch(U + path, { ...opt, headers: h });
+  const t = await r.text();
+  let d = null;
+  try { d = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) {
+    if (r.status === 401 && S) { sortir(); throw new Error("Session expirée : reconnectez-vous."); }
+    throw new Error((d && (d.msg || d.message || d.error_description)) || ("erreur " + r.status));
+  }
+  return d;
+}
+
+async function auth(type) {
+  const email = $("email").value.trim(), pw = $("mdp").value;
+  if (!email || pw.length < 6) return msg("m1", "Indiquez votre e-mail et un mot de passe d’au moins 6 caractères.");
+  S = null;
+  try {
+    const d = await api(type === "in" ? "/auth/v1/token?grant_type=password" : "/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password: pw }) });
+    if (!d.access_token) return msg("m1", "Compte créé. Confirmez votre e-mail, puis connectez-vous.", true);
+    S = { access_token: d.access_token, uid: d.user.id, email };
+    try { localStorage.setItem("sess", JSON.stringify(S)); } catch (e) {}
+    ouvrir();
+  } catch (e) { msg("m1", e.message); }
+}
+
+function sortir() {
+  S = null; hotel = null; rooms = [];
+  try { localStorage.removeItem("sess"); } catch (e) {}
+  $("connexion").hidden = false; $("espace").hidden = true;
+}
+
+async function ouvrir() {
+  $("connexion").hidden = true; $("espace").hidden = false; $("qui").textContent = S.email;
+  try {
+    const d = await api("/rest/v1/hotels?select=*,rooms(id,name,price_fcfa)&owner_id=eq." + S.uid);
+    hotel = d[0] || null; rooms = (hotel && hotel.rooms) || [];
+    remplir();
+  } catch (e) { msg("m2", e.message); }
+}
+
+function remplir() {
+  const h = hotel || {};
+  for (const c of CH) $(c).value = h[c] || "";
+  $("a_site").checked = !!h.a_site;
+  $("taux_garantie").value = h.taux_garantie || 50;
+  $("annulation_jours").value = h.annulation_jours ?? 2;
+  maj(); statut(); chambres();
+}
+
+function maj() {
+  const s = $("a_site").checked;
+  $("bloc_site").hidden = !s;
+  $("site_internet").required = s;
+  $("prix").textContent = (s ? 5000 : 10000).toLocaleString("fr-FR") + " FCFA";
+}
+
+function statut() {
+  $("etat").textContent = !hotel ? "Votre hôtel n’est pas encore enregistré."
+    : hotel.published ? "Votre hôtel est publié sur le site."
+    : "Hôtel enregistré, pas encore publié. Il le sera automatiquement après le paiement de l’adhésion (" + $("prix").textContent + "). Le paiement en ligne sera ajouté prochainement.";
+}
+
+async function enregistrer(ev) {
+  ev.preventDefault();
+  const b = { a_site: $("a_site").checked, taux_garantie: +$("taux_garantie").value, annulation_jours: +$("annulation_jours").value };
+  for (const c of CH) b[c] = $(c).value.trim() || null;
+  if (!b.a_site) b.site_internet = null;
+  try {
+    const d = await api(hotel ? "/rest/v1/hotels?id=eq." + hotel.id : "/rest/v1/hotels", { method: hotel ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(b) });
+    hotel = d[0];
+    msg("m2", "Informations enregistrées.", true);
+    statut(); chambres();
+  } catch (e) { msg("m2", e.message); }
+}
+
+function chambres() {
+  $("bloc_ch").hidden = !hotel;
+  const ul = $("liste_ch"); ul.textContent = "";
+  if (hotel && !rooms.length) { const li = document.createElement("li"); li.textContent = "Aucune chambre pour le moment. Ajoutez la première ci-dessous."; ul.append(li); }
+  for (const r of rooms) {
+    const li = document.createElement("li"), s = document.createElement("span"), b = document.createElement("button");
+    s.textContent = r.name + " : " + r.price_fcfa.toLocaleString("fr-FR") + " FCFA";
+    b.type = "button"; b.className = "petit"; b.textContent = "Supprimer";
+    b.onclick = () => supprimer(r.id);
+    li.append(s, b); ul.append(li);
+  }
+}
+
+async function ajouterCh() {
+  const name = $("ch_nom").value.trim(), prix = parseInt($("ch_prix").value, 10);
+  if (!name || !(prix > 0)) return msg("m3", "Indiquez le type de chambre et un prix en FCFA.");
+  try {
+    const d = await api("/rest/v1/rooms", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ hotel_id: hotel.id, name, price_fcfa: prix }) });
+    rooms.push(d[0]); $("ch_nom").value = ""; $("ch_prix").value = "";
+    msg("m3", "Chambre ajoutée.", true); chambres();
+  } catch (e) { msg("m3", e.message); }
+}
+
+async function supprimer(id) {
+  try { await api("/rest/v1/rooms?id=eq." + id, { method: "DELETE" }); rooms = rooms.filter(r => r.id !== id); chambres(); }
+  catch (e) { msg("m3", e.message); }
+}
+
+for (const d of DEP) { const o = document.createElement("option"); o.textContent = o.value = d; $("departement").append(o); }
+$("b_in").onclick = () => auth("in");
+$("b_up").onclick = () => auth("up");
+$("b_out").onclick = sortir;
+$("a_site").onchange = () => { maj(); statut(); };
+$("fh").onsubmit = enregistrer;
+$("b_ch").onclick = ajouterCh;
+maj();
+if (S && S.access_token) ouvrir();
+</script>
+</body>
+</html>
