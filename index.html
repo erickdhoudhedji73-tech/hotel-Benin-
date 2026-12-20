@@ -84,6 +84,19 @@ function afficher() {
     ajouter(a, "h2", h.name);
     ajouter(a, "p", h.commune + ", département : " + h.departement);
     ajouter(a, "p", h.description);
+        const lire = v => { if (Array.isArray(v)) return v; try { return JSON.parse(v) || []; } catch { return []; } };
+    const base = URL_BASE + "/storage/v1/object/public/photos-hotels/";
+    const lien = f => String(f).startsWith("http") ? f : base + f;
+    for (const f of lire(h.photos)) {
+      const im = ajouter(a, "img");
+      im.src = lien(f); im.alt = h.name; im.loading = "lazy";
+      im.style.cssText = "width:100%;border-radius:8px;margin:6px 0";
+    }
+    for (const f of lire(h.videos)) {
+      const v = ajouter(a, "video");
+      v.src = lien(f); v.controls = true; v.preload = "metadata";
+      v.style.cssText = "width:100%;border-radius:8px;margin:6px 0";
+    }
     const ul = ajouter(a, "ul");
     for (const r of h.rooms.sort((x, y) => x.price_fcfa - y.price_fcfa)) {
       const li = ajouter(ul, "li");
@@ -92,7 +105,6 @@ function afficher() {
     }
   }
 }
-
 const $ = id => document.getElementById(id);
 const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
 const hotelChoisi = () => hotels.find(h => h.name === $("hotel").value);
@@ -141,7 +153,7 @@ $("envoyer").addEventListener("click", () => {
 
 async function charger() {
   try {
-    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,rooms(name,price_fcfa)&order=name", { headers: { apikey: CLE } });
+    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,photos,videos,rooms(name,price_fcfa)&order=name", { headers: { apikey: CLE } });
     if (!rep.ok) throw new Error("code " + rep.status);
     hotels = await rep.json();
     const DEPARTEMENTS = ["Alibori","Atacora","Atlantique","Borgou","Collines","Couffo","Donga","Littoral","Mono","Ouémé","Plateau","Zou"];
