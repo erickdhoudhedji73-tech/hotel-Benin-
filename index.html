@@ -10,7 +10,7 @@
 @media(prefers-color-scheme:dark){:root{--fond:#0d1f20;--carte:#153031;--texte:#e9f2f0;--bord:#2b4a4b;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--texte);font:400 17px/1.5 Figtree,sans-serif}
-header{background:var(--lagune);color:#fff;padding:48px 20px 32px;border-bottom:10px solid var(--raphia)}
+header{background:var(--lagune);color:#fff;padding:48px 20px 32px}
 h1{font:600 2.3rem/1.15 Fraunces,serif;margin:0 0 8px}
 header p{margin:0}
 main{max-width:640px;margin:auto;padding:20px}
@@ -25,6 +25,7 @@ section{margin-top:28px}
 section label{margin-top:12px}
 button{margin-top:16px;background:var(--lagune);color:#fff;font-weight:600;border:0}
 #total{font-weight:600}
+#bloc-com,#bloc-arr,#bloc-vil{margin-top:12px}
 
 .galerie{max-width:640px;margin:auto;padding:20px 20px 0;display:grid;gap:16px}
 .galerie figure{margin:0;background:var(--carte);border:1px solid var(--bord);border-radius:12px;overflow:hidden}
@@ -32,25 +33,25 @@ button{margin-top:16px;background:var(--lagune);color:#fff;font-weight:600;borde
 .galerie figcaption{padding:10px 14px;font-size:.85rem}
 .galerie a{color:var(--lagune)}
 @media(prefers-color-scheme:dark){.galerie a{color:var(--raphia)}}
-</style>
-</head><style>
+
 details summary,a[href="gerant.html"]{color:#9A6700 !important}
 @media(prefers-color-scheme:dark){details summary,a[href="gerant.html"]{color:#F5C842 !important}}
 </style>
+</head>
 <body>
 <header>
-  <img src="logo.png" alt="Plateforme Hôtelière du Bénin" width="140" height="140" style="display:block;margin:0 auto 8px">
+<img src="logo.png" alt="Plateforme Hôtelière du Bénin" width="140" height="140" style="display:block;margin:0 auto 8px">
 <h1>Découvrez les prestiges du Bénin</h1>
 <p>Trouvez votre hôtel, du littoral au nord du pays.</p>
 </header>
-  <div style="height:6px;background:linear-gradient(90deg,#008751 33%,#FCD116 33% 66%,#E8112D 66%)"></div>
+<div style="height:6px;background:linear-gradient(90deg,#008751 33%,#FCD116 33% 66%,#E8112D 66%)"></div>
 <div class="galerie">
 <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/ZANGBETO_01.jpg?width=900" alt="Zangbéto, gardien de la nuit, pendant la fête du Vodun à Ouidah" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption>Zangbéto, gardien de la nuit, pendant la fête du Vodun à Ouidah. Photo : Blacklaine, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:ZANGBETO_01.jpg" rel="noopener">source</a></figcaption></figure>
 <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/The_village_of_Ganvi%C3%A9_on_Lake_Nokou%C3%A9.jpg?width=900" alt="Le village lacustre de Ganvié, sur le lac Nokoué" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption>Le village lacustre de Ganvié, sur le lac Nokoué. Photo : Ondřej Havelka, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:The_village_of_Ganvi%C3%A9_on_Lake_Nokou%C3%A9.jpg" rel="noopener">source</a></figcaption></figure>
 <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Porte_du_non-retour_au_Benin.jpg?width=900" alt="La Porte du Non-Retour, à Ouidah" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption>La Porte du Non-Retour, à Ouidah. Photo : Borisghost, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0</a>, <a href="https://commons.wikimedia.org/wiki/File:Porte_du_non-retour_au_Benin.jpg" rel="noopener">source</a></figcaption></figure>
 <figure><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Palais_royaux_d%27Abomey_en_2020_03.jpg?width=900" alt="Les palais royaux d’Abomey" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption>Les palais royaux d’Abomey. Photo : Princekoen, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>, <a href="https://commons.wikimedia.org/wiki/File:Palais_royaux_d%27Abomey_en_2020_03.jpg" rel="noopener">source</a></figcaption></figure>
 </div>
-  <section style="max-width:640px;margin:18px auto;padding:0 14px">
+<section style="max-width:640px;margin:18px auto;padding:0 14px">
 <h2>Bienvenue au Bénin</h2>
 <p>Terre de culture et d'hospitalité, le Bénin vous attend : plages de Grand-Popo, cité lacustre de Ganvié, palais royaux d'Abomey, Porte du Non-Retour de Ouidah et faune du parc de la Pendjari.</p>
 <details>
@@ -59,14 +60,19 @@ details summary,a[href="gerant.html"]{color:#9A6700 !important}
 <p>Chaque région a son histoire. Le sud porte la mémoire des royaumes du Dahomey, des routes de l'esclavage et des cités sur l'eau. Le centre, avec ses collines, garde de forts liens avec les traditions. Le nord offre ses paysages de savane, ses éléphants, ses lions et l'architecture des Tata Somba de l'Atacora.</p>
 <p>Choisir une localité, c'est choisir une ambiance : le littoral pour la détente et les affaires, l'Ouémé et le Plateau pour la culture, le Zou pour l'histoire royale, l'Atacora et l'Alibori pour la nature. Cette plateforme vous aide à trouver un hôtel de confiance, de la ville jusqu'au village, et à réserver depuis votre téléphone.</p>
 </details>
-  </section>
-  
+</section>
+
 <main>
-<label for="dep">Choisissez un département</label>
-<select id="dep"><option value="">Tous les départements</option></select>
+<div id="bloc-dep"><label for="dep">Choisissez un département</label>
+<select id="dep"><option value="">Tous les départements</option></select></div>
+<div id="bloc-com" hidden><label for="com">Commune</label>
+<select id="com"></select></div>
+<div id="bloc-arr" hidden><label for="arr">Arrondissement</label>
+<select id="arr"></select></div>
+<div id="bloc-vil" hidden><label for="vil">Ville ou village</label>
+<select id="vil"></select></div>
 <div id="liste" aria-live="polite">Chargement des hôtels…</div>
 <section>
-  <p style="text-align:center;margin:24px 0"><a href="gerant.html" style="color:var(--lagune);font-weight:600">Espace gérant : inscrire mon hôtel</a></p>
 <h2>Réserver (test)</h2>
 <label for="hotel">Hôtel</label><select id="hotel"></select>
 <label for="chambre">Chambre</label><select id="chambre"></select>
@@ -78,13 +84,20 @@ details summary,a[href="gerant.html"]{color:#9A6700 !important}
 <p>Ceci est une demande, pas une réservation confirmée. Aucun paiement n’est demandé.</p>
 </section>
 </main>
-  <p style="text-align:center;margin:24px 0"><a href="gerant.html" style="color:var(--lagune);font-weight:600">Espace gérant : inscrire mon hôtel</a></p>
-  
+<p style="text-align:center;margin:24px 0"><a href="gerant.html" style="font-weight:600">Espace gérant : inscrire mon hôtel</a></p>
+
 <script>
 const URL_BASE = "https://hqouaqjiwbtibgciorhr.supabase.co";
 const CLE = "sb_publishable_Fkj6Cn_F_Yw2utXj7ASGVg_1uLo1WsM";
-const liste = document.getElementById("liste");
-const dep = document.getElementById("dep");
+const DEPARTEMENTS = ["Alibori","Atacora","Atlantique","Borgou","Collines","Couffo","Donga","Littoral","Mono","Ouémé","Plateau","Zou"];
+const NIVEAUX = [
+  { id: "dep", cle: "departement", tous: "Tous les départements" },
+  { id: "com", cle: "commune", tous: "Toutes les communes" },
+  { id: "arr", cle: "arrondissement", tous: "Tous les arrondissements" },
+  { id: "vil", cle: "village", tous: "Toutes les villes et villages" }
+];
+const $ = id => document.getElementById(id);
+const liste = $("liste");
 let hotels = [];
 
 function ajouter(parent, balise, texte) {
@@ -94,16 +107,28 @@ function ajouter(parent, balise, texte) {
   return e;
 }
 
+const val = s => (s || "").trim();
+
+// Hôtels qui correspondent aux choix faits dans les (jusqua) premières listes
+const filtres = jusqua => hotels.filter(h =>
+  NIVEAUX.slice(0, jusqua).every(n => !$(n.id).value || val(h[n.cle]) === $(n.id).value));
+const choix = () => filtres(NIVEAUX.length);
+
 function afficher() {
   liste.textContent = "";
-  const choix = hotels.filter(h => !dep.value || h.departement === dep.value);
-  if (!choix.length) liste.textContent = "Aucun hôtel publié pour le moment.";
-  for (const h of choix) {
+  const trouves = choix();
+  if (!trouves.length) {
+    liste.textContent = NIVEAUX.some(n => $(n.id).value)
+      ? "Aucun hôtel adhérent à notre plateforme dans ce lieu pour le moment."
+      : "Aucun hôtel publié pour le moment.";
+  }
+  for (const h of trouves) {
     const a = ajouter(liste, "article");
     ajouter(a, "h2", h.name);
-    ajouter(a, "p", h.commune + ", département : " + h.departement);
+    const lieu = [h.village, h.arrondissement, h.commune].map(val).filter(Boolean).join(", ");
+    ajouter(a, "p", lieu + ", département : " + h.departement);
     ajouter(a, "p", h.description);
-        const lire = v => { if (Array.isArray(v)) return v; try { return JSON.parse(v) || []; } catch { return []; } };
+    const lire = v => { if (Array.isArray(v)) return v; try { return JSON.parse(v) || []; } catch { return []; } };
     const base = URL_BASE + "/storage/v1/object/public/photos-hotels/";
     const lien = f => String(f).startsWith("http") ? f : base + f;
     for (const f of lire(h.photos)) {
@@ -124,10 +149,33 @@ function afficher() {
     }
   }
 }
-const $ = id => document.getElementById(id);
-const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
+
+// Reconstruit les listes à partir du niveau "debut" ; les niveaux avant gardent leur choix
+function majListes(debut) {
+  let chaine = true;
+  NIVEAUX.forEach((n, i) => {
+    const sel = $(n.id), bloc = $("bloc-" + n.id);
+    const garde = i < debut ? sel.value : "";
+    const brut = i === 0
+      ? [...DEPARTEMENTS, ...hotels.map(h => h.departement)]
+      : filtres(i).map(h => h[n.cle]);
+    const valeurs = [...new Set(brut.map(val).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+    sel.textContent = "";
+    ajouter(sel, "option", n.tous).value = "";
+    for (const v of valeurs) ajouter(sel, "option", v).value = v;
+    sel.value = valeurs.includes(garde) ? garde : "";
+    const montre = chaine && (i === 0 || valeurs.length > 0);
+    bloc.hidden = !montre;
+    if (!montre) sel.value = "";
+    if (montre) chaine = sel.value !== "";
+  });
+  afficher();
+  remplirHotels();
+}
+
 const hotelChoisi = () => hotels.find(h => h.name === $("hotel").value);
 const chambreChoisie = () => hotelChoisi()?.rooms.find(r => r.name === $("chambre").value);
+const fcfa = n => n.toLocaleString("fr-FR") + " FCFA";
 const jourFr = v => v.split("-").reverse().join("/");
 const maintenant = new Date();
 $("arrivee").min = $("depart").min = new Date(maintenant - maintenant.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -152,13 +200,13 @@ function remplirChambres() {
 
 function remplirHotels() {
   $("hotel").textContent = "";
-  for (const h of hotels.filter(h => !dep.value || h.departement === dep.value)) ajouter($("hotel"), "option", h.name);
+  for (const h of choix()) ajouter($("hotel"), "option", h.name);
   remplirChambres();
 }
 
 $("hotel").addEventListener("change", remplirChambres);
 for (const id of ["chambre", "arrivee", "depart"]) $(id).addEventListener("change", calculer);
-dep.addEventListener("change", remplirHotels);
+NIVEAUX.forEach((n, i) => $(n.id).addEventListener("change", () => majListes(i + 1)));
 
 $("envoyer").addEventListener("click", () => {
   const r = chambreChoisie(), n = nuits(), nom = $("nom").value.trim();
@@ -172,19 +220,15 @@ $("envoyer").addEventListener("click", () => {
 
 async function charger() {
   try {
-    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,photos,videos,rooms(name,price_fcfa)&order=name", { headers: { apikey: CLE } });
+    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,arrondissement,village,photos,videos,rooms(name,price_fcfa)&published=eq.true&order=name", { headers: { apikey: CLE } });
     if (!rep.ok) throw new Error("code " + rep.status);
     hotels = await rep.json();
-    const DEPARTEMENTS = ["Alibori","Atacora","Atlantique","Borgou","Collines","Couffo","Donga","Littoral","Mono","Ouémé","Plateau","Zou"];
-for (const d of new Set([...DEPARTEMENTS, ...hotels.map(h => h.departement)])) ajouter(dep, "option", d);
-    afficher();
-    remplirHotels();
+    majListes(0);
   } catch (e) {
     liste.textContent = "Impossible de charger les hôtels (" + e.message + "). Vérifiez votre connexion Internet, puis actualisez la page.";
   }
 }
 
-dep.addEventListener("change", afficher);
 charger();
 </script>
 </body>
