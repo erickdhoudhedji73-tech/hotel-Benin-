@@ -63,6 +63,7 @@ details summary,a[href="gerant.html"]{color:#9A6700 !important}
 </section>
 
 <main>
+<p id="retour" role="status" style="font-weight:600" hidden></p>
 <div id="bloc-dep"><label for="dep">Choisissez un département</label>
 <select id="dep"><option value="">Tous les départements</option></select></div>
 <div id="bloc-com" hidden><label for="com">Commune</label>
@@ -79,9 +80,11 @@ details summary,a[href="gerant.html"]{color:#9A6700 !important}
 <label for="arrivee">Date d’arrivée</label><input type="date" id="arrivee">
 <label for="depart">Date de départ</label><input type="date" id="depart">
 <label for="nom">Votre nom</label><input id="nom" autocomplete="name">
+<label for="tel">Votre numéro de téléphone</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel">
 <p id="total" aria-live="polite"></p>
-<button id="envoyer" type="button">Envoyer la demande par WhatsApp</button>
-<p>Ceci est une demande, pas une réservation confirmée. Aucun paiement n’est demandé.</p>
+<button id="envoyer" type="button">Payer et réserver</button>
+<p id="info" role="status" style="font-weight:600"></p>
+<p>Mode test : aucun argent réel n’est prélevé.</p>
 </section>
 </main>
 <p style="text-align:center;margin:24px 0"><a href="gerant.html" style="font-weight:600">Espace gérant : inscrire mon hôtel</a></p>
@@ -185,9 +188,11 @@ function nuits() {
   return n > 0 && $("arrivee").value >= $("arrivee").min ? n : 0;
 }
 
+const taux = () => Math.max(50, hotelChoisi()?.taux_garantie || 50);
+
 function calculer() {
   const r = chambreChoisie(), n = nuits();
-  $("total").textContent = r && n ? n + " nuit(s) : " + fcfa(n * r.price_fcfa) : "Choisissez des dates valides pour voir le total.";
+  $("total").textContent = r && n ? n + " nuit(s) : " + fcfa(n * r.price_fcfa) + ". À payer maintenant : " + fcfa(Math.ceil(n * r.price_fcfa * taux() / 100)) + " (" + taux() + " %). Annulation " + (hotelChoisi().annulation_jours ?? 2) + " jour(s) avant l’arrivée : remboursement de " + (hotelChoisi().taux_remboursement ?? 100) + " %." : "Choisissez des dates valides pour voir le total.";
 }
 
 function remplirChambres() {
@@ -208,19 +213,33 @@ $("hotel").addEventListener("change", remplirChambres);
 for (const id of ["chambre", "arrivee", "depart"]) $(id).addEventListener("change", calculer);
 NIVEAUX.forEach((n, i) => $(n.id).addEventListener("change", () => majListes(i + 1)));
 
-$("envoyer").addEventListener("click", () => {
-  const r = chambreChoisie(), n = nuits(), nom = $("nom").value.trim();
-  if (!r || !n || !nom) {
-    $("total").textContent = "Indiquez votre nom et des dates valides (départ après l’arrivée).";
-    return;
-  }
-  const message = ["Demande de réservation (test)", "Nom : " + nom, "Hôtel : " + hotelChoisi().name, "Chambre : " + r.name, "Arrivée : " + jourFr($("arrivee").value), "Départ : " + jourFr($("depart").value), "Total estimé : " + fcfa(n * r.price_fcfa)].join("\n");
-  location.href = "https://wa.me/2290195354817?text=" + encodeURIComponent(message);
+$("envoyer").addEventListener("click", async () => {
+  const r = chambreChoisie(), n = nuits(), nom = $("nom").value.trim(), tel = $("tel").value.trim();
+  const info = t => { $("info").textContent = t; };
+  if (!r || !n || !nom || tel.length < 8) return info("Indiquez votre nom, votre téléphone et des dates valides (départ après l’arrivée).");
+  $("envoyer").disabled = true;
+  info("Préparation du paiement…");
+  try {
+    const rep = await fetch(URL_BASE + "/functions/v1/reservation", { method: "POST", headers: { apikey: CLE, "Content-Type": "application/json" },
+      body: JSON.stringify({ hotel: hotelChoisi().name, chambre: r.name, arrivee: $("arrivee").value, depart: $("depart").value, nom, tel }) });
+    const d = await rep.json().catch(() => ({}));
+    if (!d.url) throw new Error(d.erreur || "La réservation a échoué (code " + rep.status + ").");
+    location.href = d.url;
+  } catch (e) { info(e.message); $("envoyer").disabled = false; }
 });
+
+const statut = new URLSearchParams(location.search).get("status");
+if (statut) {
+  $("retour").hidden = false;
+  $("retour").textContent = statut === "approved"
+    ? "Paiement reçu. Votre réservation est en cours d’enregistrement. Gardez votre reçu."
+    : "Le paiement n’a pas abouti : votre réservation n’est pas confirmée.";
+  $("retour").scrollIntoView({ block: "center" });
+}
 
 async function charger() {
   try {
-    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,arrondissement,village,photos,videos,rooms(name,price_fcfa)&published=eq.true&order=name", { headers: { apikey: CLE } });
+    const rep = await fetch(URL_BASE + "/rest/v1/hotels?select=name,description,departement,commune,arrondissement,village,photos,videos,taux_garantie,taux_remboursement,annulation_jours,rooms(name,price_fcfa)&published=eq.true&order=name", { headers: { apikey: CLE } });
     if (!rep.ok) throw new Error("code " + rep.status);
     hotels = await rep.json();
     majListes(0);
