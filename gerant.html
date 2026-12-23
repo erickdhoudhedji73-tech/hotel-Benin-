@@ -72,6 +72,8 @@ a{color:var(--lagune)}
 <section>
 <h2>Mon hôtel</h2>
 <p id="etat" class="etat"></p>
+<button id="b_pay" type="button" hidden>Payer l’adhésion</button>
+<p id="m6" role="status"></p>
 <form id="fh">
 <label for="name">Nom de l’hôtel</label>
 <input id="name" required>
@@ -158,7 +160,7 @@ async function api(path, opt = {}) {
   try { d = t ? JSON.parse(t) : null; } catch (e) {}
   if (!r.ok) {
     if (r.status === 401 && S) { sortir(); throw new Error("Session expirée : reconnectez-vous."); }
-    throw new Error((d && (d.msg || d.message || d.error_description)) || ("erreur " + r.status));
+    throw new Error((d && (d.erreur || d.msg || d.message || d.error_description)) || ("erreur " + r.status));
   }
   return d;
 }
@@ -211,7 +213,22 @@ function maj() {
 function statut() {
   $("etat").textContent = !hotel ? "Votre hôtel n’est pas encore enregistré."
     : hotel.published ? "Votre hôtel est publié sur le site."
-    : "Hôtel enregistré, pas encore publié. Il le sera automatiquement après le paiement de l’adhésion (" + $("prix").textContent + "). Le paiement en ligne sera ajouté prochainement.";
+    : "Hôtel enregistré, pas encore publié. Il le sera automatiquement après le paiement de l’adhésion (" + $("prix").textContent + "). Touchez le bouton « Payer l’adhésion » ci-dessous.";
+  $("b_pay").hidden = !hotel || !!hotel.published;
+  $("b_pay").textContent = "Payer l’adhésion (" + $("prix").textContent + ")";
+}
+
+async function payer() {
+  $("b_pay").disabled = true;
+  msg("m6", "Préparation du paiement…", true);
+  try {
+    // on enregistre d'abord le choix « site internet », qui fixe le prix
+    const d = await api("/rest/v1/hotels?id=eq." + hotel.id, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ a_site: $("a_site").checked }) });
+    hotel = d[0];
+    const p = await api("/functions/v1/paiement", { method: "POST", body: JSON.stringify({ hotel_id: hotel.id }) });
+    if (!p || !p.url) throw new Error((p && p.erreur) || "Le lien de paiement n’a pas été reçu.");
+    location.href = p.url;
+  } catch (e) { msg("m6", e.message); $("b_pay").disabled = false; }
 }
 
 async function enregistrer(ev) {
@@ -362,10 +379,21 @@ $("b_out").onclick = sortir;
 $("a_site").onchange = () => { maj(); statut(); };
 $("fh").onsubmit = enregistrer;
 $("b_ch").onclick = ajouterCh;
+$("b_pay").onclick = payer;
 $("in_ph").onchange = ajouterPh;
 $("in_vd").onchange = ajouterVd;
 maj();
-if (S && S.access_token) ouvrir();
+if (S && S.access_token) ouvrir().then(() => {
+  // retour de la page FedaPay : la publication peut prendre quelques secondes
+  if (new URLSearchParams(location.search).has("status") && hotel && !hotel.published) {
+    msg("m6", "Vérification du paiement…", true);
+    setTimeout(async () => {
+      await ouvrir();
+      if (hotel && hotel.published) msg("m6", "Paiement confirmé : votre hôtel est publié.", true);
+      else msg("m6", "Paiement pas encore confirmé. Rechargez la page dans une minute avant de payer à nouveau.");
+    }, 8000);
+  }
+});
 </script>
 </body>
 </html>
