@@ -110,6 +110,13 @@ a{color:var(--lagune)}
 <p id="m2" role="status"></p>
 </section>
 
+<section id="bloc_res" hidden>
+<h2>Mes réservations payées</h2>
+<p id="m7" role="status"></p>
+<ul id="liste_res"></ul>
+<button id="b_res" type="button" class="sec">Actualiser les réservations</button>
+</section>
+
 <section id="bloc_ch" hidden>
 <h2>Mes chambres</h2>
 <ul id="liste_ch"></ul>
@@ -245,6 +252,30 @@ async function enregistrer(ev) {
   } catch (e) { msg("m2", e.message); }
 }
 
+async function reservations() {
+  $("bloc_res").hidden = !hotel;
+  const ul = $("liste_res"), m = $("m7"); ul.textContent = ""; m.textContent = "";
+  if (!hotel) return;
+  const id = hotel.id;
+  m.className = "aide"; m.textContent = "Chargement…";
+  try {
+    const d = await api("/rest/v1/reservations?select=*&statut=eq.payee&order=created_at.desc&hotel_id=eq." + id);
+    if (!hotel || hotel.id !== id) return;
+    ul.textContent = "";
+    m.textContent = d.length ? d.length + " réservation(s) payée(s)." : "Aucune réservation payée pour le moment.";
+    const f = n => Number(n || 0).toLocaleString("fr-FR") + " FCFA";
+    const j = t => t ? String(t).slice(0, 10).split("-").reverse().join("/") : "?";
+    for (const r of d) {
+      const li = document.createElement("li"), bloc = document.createElement("div");
+      const lignes = [r.client_nom + " : " + r.chambre, "Du " + j(r.arrivee) + " au " + j(r.depart), "Total : " + f(r.total_fcfa), "Payé en ligne : " + f(r.paye_fcfa), "Reste à payer à l’hôtel : " + f(r.total_fcfa - r.paye_fcfa), "Commission plateforme : " + f(r.commission_fcfa)];
+      for (const t of lignes) { const p = document.createElement("div"); p.textContent = t; bloc.append(p); }
+      bloc.firstChild.style.fontWeight = "600";
+      if (r.client_tel) { const a = document.createElement("a"); a.href = "tel:" + String(r.client_tel).replace(/[^0-9+]/g, ""); a.textContent = "Appeler : " + r.client_tel; bloc.append(a); }
+      li.append(bloc); ul.append(li);
+    }
+  } catch (e) { m.className = "err"; m.textContent = "Réservations non chargées : " + e.message; }
+}
+
 function chambres() {
   $("bloc_ch").hidden = !hotel;
   const ul = $("liste_ch"); ul.textContent = "";
@@ -319,6 +350,7 @@ function carte(type, url, champ) {
 }
 
 function medias() {
+  reservations();
   $("bloc_med").hidden = !hotel;
   if (!hotel) return;
   const g = $("grille_ph"), l = $("liste_vd");
@@ -380,6 +412,7 @@ $("a_site").onchange = () => { maj(); statut(); };
 $("fh").onsubmit = enregistrer;
 $("b_ch").onclick = ajouterCh;
 $("b_pay").onclick = payer;
+$("b_res").onclick = reservations;
 $("in_ph").onchange = ajouterPh;
 $("in_vd").onchange = ajouterVd;
 maj();
