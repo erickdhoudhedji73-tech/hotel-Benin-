@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Validation des paiements</title>
+<style>
+:root{--fond:#f3f7f6;--carte:#fff;--texte:#14302f;--vert:#0a6b3a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--fond:#0d1f20;--carte:#153031;--texte:#e9f2f0;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0 auto;max-width:600px;padding:20px;background:var(--fond);color:var(--texte);font:17px/1.5 sans-serif}
+input,button{width:100%;padding:12px;margin-top:10px;font:inherit;border-radius:8px;border:1px solid #9bb}
+input{background:var(--carte);color:var(--texte)}
+button{background:var(--vert);color:#fff;border:0;font-weight:600}
+.c{background:var(--carte);border-radius:12px;padding:14px;margin-top:14px}
+</style>
+</head>
+<body>
+<h1>Validation des paiements</h1>
+<div id="co">
+<input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email">
+<input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button id="b_in" type="button">Se connecter</button>
+</div>
+<p id="m" role="status"></p>
+<div id="esp" hidden>
+<p><b>Avant d’autoriser, vérifiez sur votre téléphone que les 5 000 FCFA sont bien arrivés avec la même référence.</b></p>
+<div id="liste"></div>
+<button id="b_maj" type="button">Actualiser</button>
+</div>
+<script>
+const U = "https://hqouaqjiwbtibgciorhr.supabase.co";
+const K = "sb_publishable_Fkj6Cn_F_Yw2utXj7ASGVg_1uLo1WsM";
+const $ = id => document.getElementById(id);
+let jeton = null;
+
+async function api(path, corps) {
+  const h = { apikey: K, "Content-Type": "application/json" };
+  if (jeton) h.Authorization = "Bearer " + jeton;
+  const r = await fetch(U + path, { method: "POST", headers: h, body: JSON.stringify(corps || {}) });
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((d && (d.msg || d.message || d.error_description)) || ("erreur " + r.status));
+  return d;
+}
+
+async function charger() {
+  $("m").textContent = "Chargement…";
+  try {
+    const d = await api("/rest/v1/rpc/liste_momo");
+    const l = $("liste"); l.textContent = "";
+    $("m").textContent = d.length ? d.length + " paiement(s) à vérifier." : "Aucun paiement en attente.";
+    for (const p of d) {
+      const c = document.createElement("div"), t = document.createElement("div"), b = document.createElement("button");
+      c.className = "c"; t.style.whiteSpace = "pre-line";
+      t.textContent = p.hotel + "\nRéférence : " + p.ref + "\nEnvoyé le " + new Date(p.envoye).toLocaleString("fr-FR");
+      b.type = "button"; b.textContent = "Autoriser (1 mois)";
+      b.onclick = async () => {
+        if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "L’argent est arrivé : confirmer"; return; }
+        b.disabled = true;
+        try { const rep = await api("/rest/v1/rpc/valider_momo", { ref: p.ref }); await charger(); $("m").textContent = rep; }
+        catch (e) { $("m").textContent = e.message; b.disabled = false; }
+      };
+      c.append(t, b); l.append(c);
+    }
+  } catch (e) { $("m").textContent = e.message; }
+}
+
+$("b_in").onclick = async () => {
+  jeton = null;
+  $("m").textContent = "Connexion…";
+  try {
+    const d = await api("/auth/v1/token?grant_type=password", { email: $("email").value.trim(), password: $("mdp").value });
+    jeton = d.access_token; $("mdp").value = "";
+    $("co").hidden = true; $("esp").hidden = false;
+    charger();
+  } catch (e) { $("m").textContent = "Connexion refusée : " + e.message; }
+};
+$("b_maj").onclick = charger;
+</script>
+</body>
+</html>
